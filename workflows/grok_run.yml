@@ -1,0 +1,23 @@
+name: Grok Automation
+on:
+  repository_dispatch:
+    types: [grok-trigger]
+
+jobs:
+  run-grok:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Setup Node
+        uses: actions/setup-node@v3
+        with: {node-version: '18'}
+      - name: Install Deps
+        run: npm install playwright axios
+      - name: Install Playwright Browser
+        run: npx playwright install chromium
+      - name: Run Script
+        env:
+          GROK_COOKIES: ${{ secrets.GROK_COOKIES }}
+          PROMPT: ${{ github.event.client_payload.prompt }}
+          WEBHOOK_URL: ${{ github.event.client_payload.webhook }}
+        run: node grok_sniper.js
